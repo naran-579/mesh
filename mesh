@@ -1,0 +1,49 @@
+#!/usr/bin/env zsh
+GAME=${0:A}
+
+zmodload zsh/mathfunc
+zmodload zsh/datetime
+
+typeset SAVED_TTY=''
+typeset W=0 H=0
+
+restore-terminal() {
+  printf '\e[?25h'
+  stty sane
+  printf '\e[?1049l'
+  printf '\e[?1003l\e[?1002l\e[?1006l' 
+  printf '\e[9;0t'
+  
+  [[ -n $SAVED_TTY ]] && stty "$SAVED_TTY"
+  
+  }
+
+trap restore-terminal EXIT
+trap 'exit 0' INT TERM
+
+read-size() {
+    set -- ${(s::)$(stty size)}
+    h=$1 w=$2
+    
+
+}
+
+enter-game-screen() {
+  SAVED_TTY=$(stty -g)
+  stty -icanon -echo
+  printf '\e[?1049h'
+  printf '\e?25l'
+  printf '\e[9;1t'
+  printf '\e[2J\e[H' 
+  }
+
+
+read-size
+enter-game-screen
+
+printf 'mesh engine skeleton step 1\r\n'
+printf 'terminal: %dx%d\r\n' "$W" "$H"
+printf 'script: %s\r\n' "$GAME"
+printf ' \r\n'
+sleep 3
+printf 'exiting in 3 seconds \r\n'
