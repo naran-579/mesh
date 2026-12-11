@@ -1,0 +1,67 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'mesh'
+
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(27)
+    }
+}
+
+repositories {
+    mavencentral()
+
+}
+
+def lwjglVersion = '3.3.6'
+def lwjglNatives = 'natives-macos-arm64'
+
+dependencies {
+    implementation platform("org.lwjgl:lwjgl-bom:${lwjglVersion}")
+
+    implementation 'org.lwjgl:lwjgl'
+    implementation 'org.lwjgl:lwjgl-glfw'
+    implementation 'org.lwjgl:lwjgl-vulkan'
+    implementation 'org.lwjgl:lwjgl-stb'
+    runtimeOnly "org.lwjgl:lwjgl::${lwjglNatives}"
+    runtimeOnly "org.lwjgl:lwjgl-glfw::${lwjglNatives}"
+    runtimeOnly "org.lwjgl:lwjgl-stb::${lwjglNatives}"
+
+
+}
+
+application {
+    mainClas = 'mesh.Main'
+    applicationDefaultJvmArgs = ['-XstartOnFirstThread', '-Dorg.lwgl.vulkan.libname=MoltenVK', '-Dorg.lwjgl.librarypath=/opt/homebrew/opt/molten-vk/lib']
+
+}
+
+tasks.register('compileShaders') {
+    def srcDir = layout.projectDirectory.dir('src/main/shaders')
+    def outDir = layout.buildDirectory.dir('spirv')
+    inputs.files(fileTree(srcDir) { include '**/*.vert', '**/*.frag'})
+    outputs.dir(outDir)
+    doLast {
+
+        outDir.get().asfile.mkdirs()
+        filetree(srcDir) { include '**/*.vert', '**/*.frag'}.each {f ->
+            def target = outDir.get().asfile.toPath().resolve(f.name + 'spv').tofile()
+            providers.exec {
+                commandLine '/opt/homebrew/bin/glslangValidator'
+            }.result.get()
+
+            prntln "compiled ${f.name} -> ${target.name}"
+        }
+    }
+}
+
+tasks.named('processResources') {
+    dependsOn 'compileShaders'
+    from(layout.buildDirectory.dir('spirv')) {into 'spirv'}
+}
+
