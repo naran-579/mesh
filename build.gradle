@@ -14,7 +14,7 @@ java {
 }
 
 repositories {
-    mavencentral()
+    mavenCentral()
 
 }
 
@@ -36,32 +36,29 @@ dependencies {
 }
 
 application {
-    mainClas = 'mesh.Main'
-    applicationDefaultJvmArgs = ['-XstartOnFirstThread', '-Dorg.lwgl.vulkan.libname=MoltenVK', '-Dorg.lwjgl.librarypath=/opt/homebrew/opt/molten-vk/lib']
+    mainClass = 'mesh.Main'
+    applicationDefaultJvmArgs = ['-XstartOnFirstThread', '-Dorg.lwjgl.vulkan.libname=MoltenVK', '-Dorg.lwjgl.librarypath=/opt/homebrew/opt/molten-vk/lib']
 
 }
 
 tasks.register('compileShaders') {
-    def srcDir = layout.projectDirectory.dir('src/main/shaders')
-    def outDir = layout.buildDirectory.dir('spirv')
-    inputs.files(fileTree(srcDir) { include '**/*.vert', '**/*.frag'})
+    def shaders = fileTree('src/main/shaders').include('*.vert', '*.frag')
+    def outDir = file('src/main/resources/spirv')
+    inputs.files(shaders)
     outputs.dir(outDir)
     doLast {
-
-        outDir.get().asfile.mkdirs()
-        filetree(srcDir) { include '**/*.vert', '**/*.frag'}.each {f ->
-            def target = outDir.get().asfile.toPath().resolve(f.name + 'spv').tofile()
+        outDir.mkdirs()
+        shaders.each { f ->
+            def out = new File(outDir, f.name + '.spv')
             providers.exec {
-                commandLine '/opt/homebrew/bin/glslangValidator'
+                commandLine 'glslangValidator', '-V', f.absolutePath, '-o', out.absolutePath
             }.result.get()
-
-            prntln "compiled ${f.name} -> ${target.name}"
         }
     }
 }
 
+// Shaders compile into src/main/resources/spirv and ride along as resources.
 tasks.named('processResources') {
     dependsOn 'compileShaders'
-    from(layout.buildDirectory.dir('spirv')) {into 'spirv'}
 }
 
