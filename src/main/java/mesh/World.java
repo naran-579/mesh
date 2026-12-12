@@ -2,24 +2,23 @@ package mesh;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
 
-
-public class world {
+final class World {
 
     int cols;
     int rows;
     private float[] height;
     private final Path path;
+    private FileTime stamp;
 
-    public world(Path path) {
+    private World(Path path) {
         this.path = path;
     }
 
     static World load(String file) {
-        World w = new World(path.of(file));
+        World w = new World(Path.of(file));
         w.reload();
         return w;
     }
@@ -49,12 +48,11 @@ public class world {
         }
     }
 
-
-    private static float decode(char c) {
+    private static float decode(char ch) {
         if (ch >= '1' && ch <= '9') {
-            return c - '0';
+            return ch - '0';
         }
-        return 0f
+        return 0f;
     }
 
     boolean checkReload() {
@@ -70,8 +68,8 @@ public class world {
         }
     }
 
-    float CellHeight(int col, int row) {
-        if (col < 0 || col >= cols,c++){
+    float cellHeight(int col, int row) {
+        if (col < 0 || col >= cols || row < 0 || row >= rows) {
             return 0f;
         }
         return height[row * cols + col];
@@ -102,5 +100,4 @@ public class world {
         }
         return rows / 2;
     }
-
 }
