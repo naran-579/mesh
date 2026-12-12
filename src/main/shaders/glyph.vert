@@ -22,7 +22,7 @@ layout(location = 2) out vec3 outBg;
 void main() {
     vec2 pos = vec2(cellCol, cellRow) * pc.cellSize + corner * pc.cellSize;
     vec2 ndc = pos / pc.viewport * 2.0 - 1.0;
-    gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
+    gl_Position = vec4(ndc.x, ndc.y, 0.0, 1.0);
 
     uint tile = uint(glyph);
     vec2 tileOrigin = vec2(tile % uint(pc.atlasTiles.x), tile / uint(pc.atlasTiles.x));

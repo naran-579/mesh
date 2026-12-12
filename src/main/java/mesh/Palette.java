@@ -39,12 +39,13 @@ final class Palette {
 
         int[] lv= {0, 95, 135, 175, 215, 255};
         int i =16;
-        for(int r = 0; r < 16; r++) {
+        for(int r = 0; r < 6; r++) {
             for(int g = 0; g < 6; g++) {
                 for(int b = 0; b < 6; b++) {
                     R[i] = (byte) lv[r];
                     G[i] = (byte) lv[g];
                     B[i] = (byte) lv[b];
+                    i++;
                 }
             }
         }
